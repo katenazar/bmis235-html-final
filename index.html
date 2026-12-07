@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rowing Lineup Builder</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">R</div>
+      <div>
+        <div class="brand-name">ROWING <span>LINEUP BUILDER</span></div>
+        <div class="brand-subtitle">Team selection and boat planning</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="button button-quiet" id="exportBtn">Export data</button>
+      <label class="button button-quiet file-label" for="importFile">Import data</label>
+      <input id="importFile" type="file" accept="application/json" hidden>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">COACH WORKSPACE</p>
+        <h1>Build your lineups.</h1>
+        <p class="hero-copy">Add athlete profiles, set your coaching priorities, and generate boat combinations. You stay in control of every seat.</p>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-number" id="athleteCount">0</span>
+        <span class="hero-stat-label">ATHLETES IN ROSTER</span>
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="Main sections">
+      <button class="tab active" data-tab="athletes">Athlete database</button>
+      <button class="tab" data-tab="generator">Generate lineups</button>
+      <button class="tab" data-tab="editor">Lineup editor</button>
+    </nav>
+
+    <section class="tab-panel active" id="athletesPanel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">TEAM ROSTER</p>
+          <h2>Athlete database</h2>
+          <p class="muted">Athlete information is saved in this browser. Add rowers and coxswains here.</p>
+        </div>
+        <button class="button button-primary" id="addAthleteBtn">+ Add athlete</button>
+      </div>
+
+      <form class="panel athlete-form hidden" id="athleteForm">
+        <div class="panel-heading">
+          <div>
+            <h3 id="formTitle">Add athlete</h3>
+            <p class="muted small">Fields marked * are required.</p>
+          </div>
+          <button type="button" class="icon-button" id="closeFormBtn" aria-label="Close form">✕</button>
+        </div>
+        <input type="hidden" id="athleteId">
+        <div class="form-grid">
+          <label>Name *<input id="name" required placeholder="Athlete name"></label>
+          <label>Role
+            <select id="role">
+              <option value="rower">Rower</option>
+              <option value="coxswain">Coxswain</option>
+            </select>
+          </label>
+          <label>Weight (lbs)<input id="weight" type="number" min="0" step="0.1" placeholder="e.g. 165"></label>
+          <label>Height<input id="height" placeholder="e.g. 5'10&quot;"></label>
+          <label>2K time<input id="twoK" placeholder="e.g. 7:18.4"></label>
+          <label>5K time<input id="fiveK" placeholder="e.g. 19:32"></label>
+          <label>Max watts<input id="watts" type="number" min="0" step="1" placeholder="e.g. 520"></label>
+          <label>Technical ability <span class="label-hint">(1–10)</span><input id="tech" type="number" min="1" max="10" step="1" value="5"></label>
+          <label>Port / starboard
+            <select id="side">
+              <option value="both">Both</option>
+              <option value="port">Port</option>
+              <option value="starboard">Starboard</option>
+            </select>
+          </label>
+          <label>Regular seat
+            <select id="regularSeat">
+              <option value="">No preference</option>
+              <option>Stroke</option><option>7 seat</option><option>6 seat</option><option>5 seat</option>
+              <option>4 seat</option><option>3 seat</option><option>2 seat</option><option>Bow</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-divider"></div>
+        <div class="form-grid">
+          <fieldset class="field-group">
+            <legend>Available for which intensities?</legend>
+            <label class="check-label"><input type="checkbox" name="intensity" value="UT2" checked> UT2</label>
+            <label class="check-label"><input type="checkbox" name="intensity" value="AT" checked> AT</label>
+            <label class="check-label"><input type="checkbox" name="intensity" value="Race Pace" checked> Race Pace</label>
+          </fieldset>
+          <label class="availability-label">Roster status
+            <select id="available">
+              <option value="true">Available</option>
+              <option value="false">Unavailable</option>
+            </select>
+          </label>
+        </div>
+        <label class="full-label">Injury / intensity notes
+          <textarea id="injuryNotes" rows="2" placeholder="Optional coach notes. Avoid entering sensitive medical details into a public website."></textarea>
+        </label>
+        <div class="form-actions">
+          <button type="button" class="button button-quiet" id="cancelFormBtn">Cancel</button>
+          <button type="submit" class="button button-primary">Save athlete</button>
+        </div>
+      </form>
+
+      <div class="roster-toolbar">
+        <input id="rosterSearch" class="search-input" placeholder="Search athletes...">
+        <select id="rosterFilter" class="compact-select">
+          <option value="all">All roles</option>
+          <option value="rower">Rowers</option>
+          <option value="coxswain">Coxswains</option>
+        </select>
+      </div>
+      <div id="rosterList" class="roster-grid"></div>
+      <div id="emptyRoster" class="empty-state">
+        <div class="empty-icon">＋</div>
+        <h3>Your roster starts here</h3>
+        <p>Add your first athlete to begin building lineups.</p>
+        <button class="button button-primary" id="emptyAddBtn">Add your first athlete</button>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="generatorPanel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">LINEUP SETTINGS</p>
+          <h2>Generate lineups</h2>
+          <p class="muted">Choose the boats, intensity, lineup strategy, and performance priorities.</p>
+        </div>
+      </div>
+      <div class="generator-layout">
+        <div class="panel settings-panel">
+          <h3>1. Select boats</h3>
+          <p class="muted small">Choose the specific crews you want to generate in the ranking list. Check only the boats the coach wants today.</p>
+          <div class="form-divider"></div>
+          <h3>2. Training intensity</h3>
+          <div class="segmented" id="intensityChoices">
+            <label><input type="radio" name="genIntensity" value="UT2"><span>UT2</span></label>
+            <label><input type="radio" name="genIntensity" value="AT" checked><span>AT</span></label>
+            <label><input type="radio" name="genIntensity" value="Race Pace"><span>Race Pace</span></label>
+          </div>
+          <div class="form-divider"></div>
+          <h3>3. Lineup strategy</h3>
+          <div class="strategy-options">
+            <label class="strategy-card selected">
+              <input type="radio" name="strategy" value="varsity" checked>
+              <span><b>Boat hierarchy</b><small>Fill boats in the selected ranking order, assigning the highest-scoring eligible athletes first.</small></span>
+            </label>
+            <label class="strategy-card">
+              <input type="radio" name="strategy" value="mixed">
+              <span><b>Mixed / balanced</b><small>Spread stronger and developing athletes across boats to create more balanced combinations.</small></span>
+            </label>
+          </div>
+          <div class="form-divider"></div>
+          <h3>4. Performance priorities</h3>
+          <p class="muted small">Set the relative importance of each factor. The values are automatically normalized when generating.</p>
+          <div class="weight-control">
+            <div><label for="weightWatts">Max watts</label><output id="outWatts">30%</output></div>
+            <input type="range" id="weightWatts" min="0" max="100" value="30">
+          </div>
+          <div class="weight-control">
+            <div><label for="weightTech">Technical ability</label><output id="outTech">30%</output></div>
+            <input type="range" id="weightTech" min="0" max="100" value="30">
+          </div>
+          <div class="weight-control">
+            <div><label for="weight2k">2K performance</label><output id="out2k">25%</output></div>
+            <input type="range" id="weight2k" min="0" max="100" value="25">
+          </div>
+          <div class="weight-control">
+            <div><label for="weight5k">5K performance</label><output id="out5k">10%</output></div>
+            <input type="range" id="weight5k" min="0" max="100" value="10">
+          </div>
+          <div class="weight-control">
+            <div><label for="weightSeat">Regular seat preference</label><output id="outSeat">5%</output></div>
+            <input type="range" id="weightSeat" min="0" max="100" value="5">
+          </div>
+          <div class="form-divider"></div>
+          <h3>5. Seat and cox settings</h3>
+          <label class="setting-label">Starting side for each boat
+            <select id="startingSide">
+              <option value="starboard">Starboard in bow, then alternate</option>
+              <option value="port">Port in bow, then alternate</option>
+            </select>
+          </label>
+          <label class="check-label setting-check"><input type="checkbox" id="requireCox" checked> Require a coxswain for coxed boats</label>
+          <div class="form-divider"></div>
+          <button class="button button-primary button-wide" id="generateBtn">Generate lineups <span>→</span></button>
+          <p class="small muted privacy-note">Your roster and lineups stay in this browser. Export a backup regularly.</p>
+        </div>
+        <aside class="panel ranking-panel">
+          <h3>Boat ranking order</h3>
+          <p class="muted small">Drag boats to change which crews receive priority. The default follows your requested order.</p>
+          <ol id="boatOrderList" class="boat-order-list">
+            <li data-boat="8+"><input class="boat-enabled" type="checkbox" checked aria-label="Generate 1V 8+"><span class="drag-grip">⠿</span><b>1V 8+</b></li>
+            <li data-boat="8+"><input class="boat-enabled" type="checkbox" checked aria-label="Generate 2V 8+"><span class="drag-grip">⠿</span><b>2V 8+</b></li>
+            <li data-boat="4+"><input class="boat-enabled" type="checkbox" checked aria-label="Generate 1V 4+"><span class="drag-grip">⠿</span><b>1V 4+</b></li>
+            <li data-boat="4+"><input class="boat-enabled" type="checkbox" checked aria-label="Generate 2V 4+"><span class="drag-grip">⠿</span><b>2V 4+</b></li>
+            <li data-boat="8+"><input class="boat-enabled" type="checkbox" aria-label="Generate 3V 8+"><span class="drag-grip">⠿</span><b>3V 8+</b></li>
+            <li data-boat="8+"><input class="boat-enabled" type="checkbox" aria-label="Generate 4V 8+"><span class="drag-grip">⠿</span><b>4V 8+</b></li>
+            <li data-boat="4+"><input class="boat-enabled" type="checkbox" aria-label="Generate 3V 4+"><span class="drag-grip">⠿</span><b>3V 4+</b></li>
+            <li data-boat="4+"><input class="boat-enabled" type="checkbox" aria-label="Generate 4V 4+"><span class="drag-grip">⠿</span><b>4V 4+</b></li>
+          </ol>
+          <div class="add-boat-row">
+            <select id="extraBoatType" aria-label="Additional boat type"><option value="8+">8+</option><option value="4+">4+</option><option value="4-">4−</option><option value="2-">2−</option><option value="2+">2+</option></select>
+            <button type="button" class="button button-quiet" id="addBoatBtn">+ Add another boat</button>
+          </div>
+          <p class="small muted">The generator uses checked boats in this order. Drag rows to change priority. You can add more crews as needed.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="editorPanel">
+      <div class="section-heading editor-heading">
+        <div>
+          <p class="eyebrow">COACH'S WORKSPACE</p>
+          <h2>Lineup editor</h2>
+          <p class="muted">Drag athletes between seats or use the athlete pool to fill an open seat.</p>
+        </div>
+        <div class="editor-actions">
+          <button class="button button-quiet" id="saveLineupBtn">Save lineup</button>
+          <button class="button button-primary" id="regenerateBtn">Regenerate</button>
+        </div>
+      </div>
+      <div id="generationNotice" class="notice">No lineups yet. Go to <b>Generate lineups</b> to create your first set.</div>
+      <div id="lineupSummary" class="summary-strip hidden"></div>
+      <div id="lineupsContainer" class="lineups-grid"></div>
+      <div class="panel athlete-pool-panel">
+        <div class="pool-heading">
+          <div><h3>Unassigned athletes</h3><p class="muted small">Drag an athlete into an open seat. Athletes already in a boat can be moved directly between seats.</p></div>
+          <span class="pool-count" id="poolCount">0 athletes</span>
+        </div>
+        <div id="athletePool" class="athlete-pool"></div>
+      </div>
+      <div class="panel saved-panel">
+        <div class="pool-heading">
+          <div><h3>Saved lineups</h3><p class="muted small">Saved lineups are stored locally in this browser.</p></div>
+        </div>
+        <div id="savedLineups" class="saved-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
