@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Final Project Presentation | Kate Nazar</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .presentation-page { max-width:1120px; margin:0 auto; padding:48px 28px 70px; }
+    .presentation-top { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:28px; }
+    .presentation-name { font:800 14px Manrope; color:var(--navy); letter-spacing:1.1px; }
+    .presentation-label { color:var(--muted); font-size:11px; font-weight:700; letter-spacing:1.4px; text-transform:uppercase; }
+    .presentation-hero { background:linear-gradient(115deg,#0a2043,#153e67); color:white; border-radius:20px; padding:38px; box-shadow:0 12px 30px #0b24401a; }
+    .presentation-hero .eyebrow { color:var(--blue); }
+    .presentation-hero h1 { max-width:720px; font-size:clamp(30px,5vw,46px); line-height:1.12; margin-bottom:12px; }
+    .presentation-subtitle { color:#c8d6e6; font-size:14px; margin:0; }
+    .presentation-grid { display:grid; grid-template-columns:1.1fr .9fr; gap:18px; margin-top:18px; align-items:stretch; }
+    .problem-card,.detail-card,.action-card { background:white; border:1px solid var(--line); border-radius:15px; padding:24px; box-shadow:0 3px 12px #0b244008; }
+    .problem-card h2,.detail-card h2 { margin-bottom:14px; }
+    .problem-statement { font:700 18px/1.55 Manrope; color:var(--navy); margin:0; }
+    .detail-stack { display:grid; gap:18px; }
+    .detail-card p { color:var(--muted); font-size:13px; line-height:1.65; margin:0; }
+    .action-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:18px; }
+    .action-card { text-decoration:none; color:var(--ink); display:flex; flex-direction:column; min-height:170px; transition:transform .18s,border-color .18s; }
+    .action-card:hover { transform:translateY(-3px); border-color:var(--blue-strong); }
+    .action-card .eyebrow { margin-bottom:12px; }
+    .action-card h2 { margin-bottom:8px; }
+    .action-card p { color:var(--muted); font-size:12px; line-height:1.55; margin:0 0 18px; }
+    .action-link { color:var(--blue-strong); font-size:12px; font-weight:700; margin-top:auto; }
+    .presentation-footer { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:24px; color:var(--muted); font-size:11px; }
+    @media(max-width:720px){.presentation-page{padding:25px 15px 48px}.presentation-hero{padding:28px 23px}.presentation-grid,.action-grid{grid-template-columns:1fr}.presentation-top{align-items:flex-start;flex-direction:column}.problem-statement{font-size:16px}}
+  </style>
+</head>
+<body>
+  <main class="presentation-page">
+    <header class="presentation-top">
+      <div class="presentation-name">KATE NAZAR</div>
+      <div class="presentation-label">BMIS 235 · Final Project</div>
+    </header>
+
+    <section class="presentation-hero">
+      <p class="eyebrow">THE PROBLEM I WANTED TO SOLVE</p>
+      <h1>Making rowing lineups easier to build.</h1>
+      <p class="presentation-subtitle">A practical tool for a real challenge in the coaching process.</p>
+    </section>
+
+    <section class="presentation-grid">
+      <article class="problem-card">
+        <p class="eyebrow">THE PROBLEM</p>
+        <h2>Creating lineups takes time.</h2>
+        <p class="problem-statement">My coach was spending a large amount of time creating lineups. Sorting 60 athletes into new boats weekly or even daily is a big task. The lineups were based on new and different stats depending on the day, complicating this more.</p>
+      </article>
+      <div class="detail-stack">
+        <article class="detail-card">
+          <p class="eyebrow">HOW I FOUND IT</p>
+          <h2>Firsthand experience</h2>
+          <p>Through my own coaching experience and conversations with my coaches, I saw how much time and thought went into organizing athletes into boats. I understood the process and the changing priorities behind each lineup.</p>
+        </article>
+        <article class="detail-card">
+          <p class="eyebrow">WHAT “FIXED” LOOKS LIKE</p>
+          <h2>A flexible coaching tool</h2>
+          <p>A website where coaches can organize athlete information, choose the performance factors that matter that day, generate boat combinations, and make their own adjustments.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="action-grid" aria-label="Presentation links">
+      <a class="action-card" href="index.html">
+        <p class="eyebrow">THE SOLUTION</p>
+        <h2>Rowing Lineup Builder</h2>
+        <p>Open the working website and see how coaches can create and adjust lineups.</p>
+        <span class="action-link">Open the live tool →</span>
+      </a>
+      <a class="action-card" href="takeaways.html">
+        <p class="eyebrow">TAKEAWAYS</p>
+        <h2>What I learned</h2>
+        <p>My biggest lesson, what challenged me, and how this project changed the way I see technology.</p>
+        <span class="action-link">Continue to takeaways →</span>
+      </a>
+    </section>
+
+    <footer class="presentation-footer">
+      <span>BMIS 235 · Final Project</span>
+      <a class="text-button" href="index.html">Back to website</a>
+    </footer>
+  </main>
+</body>
+</html>
