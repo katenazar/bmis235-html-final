@@ -70,18 +70,19 @@
           </label>
           <label>Weight (lbs)<input id="weight" type="number" min="0" step="0.1" placeholder="e.g. 165"></label>
           <label>Height<input id="height" placeholder="e.g. 5'10&quot;"></label>
-          <label>2K time<input id="twoK" placeholder="e.g. 7:18.4"></label>
-          <label>5K time<input id="fiveK" placeholder="e.g. 19:32"></label>
-          <label>Max watts<input id="watts" type="number" min="0" step="1" placeholder="e.g. 520"></label>
+          <label class="rower-only">2K time<input id="twoK" placeholder="e.g. 7:18.4"></label>
+          <label class="rower-only">5K time<input id="fiveK" placeholder="e.g. 19:32"></label>
+          <label class="rower-only">Max watts<input id="watts" type="number" min="0" step="1" placeholder="e.g. 520"></label>
+          <label class="rower-only">Efficiency score <span class="label-hint">(1–10)</span><input id="efficiency" type="number" min="1" max="10" step="1" value="5"></label>
           <label>Technical ability <span class="label-hint">(1–10)</span><input id="tech" type="number" min="1" max="10" step="1" value="5"></label>
-          <label>Port / starboard
+          <label class="rower-only">Port / starboard
             <select id="side">
               <option value="both">Both</option>
               <option value="port">Port</option>
               <option value="starboard">Starboard</option>
             </select>
           </label>
-          <label>Regular seat
+          <label class="rower-only">Regular seat
             <select id="regularSeat">
               <option value="">No preference</option>
               <option>Stroke</option><option>7 seat</option><option>6 seat</option><option>5 seat</option>
@@ -89,8 +90,8 @@
             </select>
           </label>
         </div>
-        <div class="form-divider"></div>
-        <div class="form-grid">
+        <div class="form-divider rower-only"></div>
+        <div class="form-grid rower-only">
           <fieldset class="field-group">
             <legend>Available for which intensities?</legend>
             <label class="check-label"><input type="checkbox" name="intensity" value="UT2" checked> UT2</label>
@@ -104,7 +105,7 @@
             </select>
           </label>
         </div>
-        <label class="full-label">Injury / intensity notes
+        <label class="full-label rower-only">Injury / intensity notes
           <textarea id="injuryNotes" rows="2" placeholder="Optional coach notes. Avoid entering sensitive medical details into a public website."></textarea>
         </label>
         <div class="form-actions">
@@ -167,6 +168,10 @@
           <div class="weight-control">
             <div><label for="weightWatts">Max watts</label><output id="outWatts">30%</output></div>
             <input type="range" id="weightWatts" min="0" max="100" value="30">
+          </div>
+          <div class="weight-control">
+            <div><label for="weightEfficiency">Efficiency score</label><output id="outEfficiency">20%</output></div>
+            <input type="range" id="weightEfficiency" min="0" max="100" value="20">
           </div>
           <div class="weight-control">
             <div><label for="weightTech">Technical ability</label><output id="outTech">30%</output></div>
