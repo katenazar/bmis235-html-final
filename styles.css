@@ -188,3 +188,6 @@ input[type=range] { width:100%; accent-color:var(--navy); }
 .add-boat-row { display:flex; gap:8px; align-items:center; margin:10px 0 14px; }
 .add-boat-row select { max-width:90px; }
 .boat-enabled { accent-color:var(--navy); }
+
+/* Hide rower-only profile controls for coxswains. */
+.rower-only.hidden { display:none !important; }
