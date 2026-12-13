@@ -58,14 +58,14 @@ function formatTime(seconds) {
   return `${m}:${s}`;
 }
 function athleteScoreParts(athletes, weights) {
-  const fields = ["watts","tech","twoK","fiveK"];
+  const fields = ["watts","tech","twoK","fiveK","efficiency"];
   const ranges = {};
   for (const field of fields) {
     const vals = athletes.map(a => field === "twoK" || field === "fiveK" ? parseTime(a[field]) : Number(a[field]))
       .filter(v => v != null && Number.isFinite(v));
     ranges[field] = {min: vals.length ? Math.min(...vals) : 0, max: vals.length ? Math.max(...vals) : 0};
   }
-  const rawWeights = {watts:weights.watts, tech:weights.tech, twoK:weights.twoK, fiveK:weights.fiveK};
+  const rawWeights = {watts:weights.watts, tech:weights.tech, twoK:weights.twoK, fiveK:weights.fiveK, efficiency:weights.efficiency};
   const total = Object.values(rawWeights).reduce((a,b)=>a+b,0) || 1;
   const normalized = Object.fromEntries(Object.entries(rawWeights).map(([k,v])=>[k,v/total]));
   return athlete => {
@@ -93,7 +93,7 @@ function getSettings() {
   const weights = {
     watts:Number($("weightWatts").value), tech:Number($("weightTech").value),
     twoK:Number($("weight2k").value), fiveK:Number($("weight5k").value),
-    seat:Number($("weightSeat").value)
+    efficiency:Number($("weightEfficiency").value), seat:Number($("weightSeat").value)
   };
   return {
     boats:[...new Set(orderedSelected.map(item=>item.boat))], order:orderedSelected,
@@ -211,7 +211,7 @@ function renderRoster() {
       <span class="pill ${a.available?"":"unavailable"}">${a.available?"Available":"Unavailable"}</span></div>
       ${isCox?`<div class="athlete-meta">Eligible: ${escapeHTML((a.intensities||[]).join(", ")||"None")}</div>`:
       `<div class="athlete-stats"><div class="stat-mini"><span>2K</span><b>${escapeHTML(a.twoK||"—")}</b></div><div class="stat-mini"><span>5K</span><b>${escapeHTML(a.fiveK||"—")}</b></div><div class="stat-mini"><span>Max watts</span><b>${escapeHTML(a.watts||"—")}</b></div></div>
-      <div class="athlete-meta"><span>Tech: ${escapeHTML(a.tech||"—")}/10</span><span>Seat: ${escapeHTML(a.regularSeat||"Any")}</span></div>`}
+      <div class="athlete-meta"><span>Tech: ${escapeHTML(a.tech||"—")}/10</span><span>Efficiency: ${escapeHTML(a.efficiency||"—")}/10</span><span>Seat: ${escapeHTML(a.regularSeat||"Any")}</span></div>`}
       <div class="card-actions"><button class="text-button" data-edit="${a.id}">Edit</button><button class="text-button" data-delete="${a.id}">Delete</button></div>
     </article>`;
   }).join("");
@@ -220,20 +220,27 @@ function renderRoster() {
   document.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editAthlete(b.dataset.edit)));
   document.querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>deleteAthlete(b.dataset.delete)));
 }
+function updateRoleFields(){
+  const isCox=$("role").value==="coxswain";
+  document.querySelectorAll(".rower-only").forEach(el=>el.classList.toggle("hidden",isCox));
+  $("side").value=isCox?"both":($("side").value||"both");
+}
+$("role").addEventListener("change",updateRoleFields);
 function openForm(a=null) {
   $("athleteForm").classList.remove("hidden");
   $("formTitle").textContent=a?"Edit athlete":"Add athlete";
   $("athleteId").value=a?.id||"";
   $("name").value=a?.name||""; $("role").value=a?.role||"rower";
-  $("weight").value=a?.weight||""; $("height").value=a?.height||"";
+  $("weight").value=a?.weight||""; $("height").value=a?.height||""; $("efficiency").value=a?.efficiency??5;
   $("twoK").value=a?.twoK||""; $("fiveK").value=a?.fiveK||"";
   $("watts").value=a?.watts||""; $("tech").value=a?.tech??5;
   $("side").value=a?.side||"both"; $("regularSeat").value=a?.regularSeat||"";
   $("available").value=String(a?.available??true); $("injuryNotes").value=a?.injuryNotes||"";
   document.querySelectorAll('input[name="intensity"]').forEach(c=>c.checked=a?(a.intensities||[]).includes(c.value):true);
+  updateRoleFields();
   $("athleteForm").scrollIntoView({behavior:"smooth",block:"start"});
 }
-function closeForm(){ $("athleteForm").classList.add("hidden"); $("athleteForm").reset(); }
+function closeForm(){ $("athleteForm").classList.add("hidden"); $("athleteForm").reset(); updateRoleFields(); }
 function editAthlete(id){const a=state.athletes.find(x=>x.id===id);if(a)openForm(a);}
 function deleteAthlete(id){
   const a=state.athletes.find(x=>x.id===id); if(!a)return;
@@ -245,13 +252,13 @@ $("athleteForm").addEventListener("submit",e=>{
   const id=$("athleteId").value||uid();
   const athlete={
     id,name:$("name").value.trim(),role:$("role").value,weight:$("weight").value,height:$("height").value.trim(),
-    twoK:$("twoK").value.trim(),fiveK:$("fiveK").value.trim(),watts:$("watts").value,tech:$("tech").value,
+    twoK:$("twoK").value.trim(),fiveK:$("fiveK").value.trim(),watts:$("watts").value,tech:$("tech").value,efficiency:$("efficiency").value,
     side:$("side").value,regularSeat:$("regularSeat").value,available:$("available").value==="true",
     intensities:[...document.querySelectorAll('input[name="intensity"]:checked')].map(x=>x.value),
     injuryNotes:$("injuryNotes").value.trim()
   };
   if(!athlete.name){showToast("Enter an athlete name.");return;}
-  if(athlete.role==="coxswain"){athlete.side="both";athlete.regularSeat="";}
+  if(athlete.role==="coxswain"){athlete.side="both";athlete.regularSeat="";athlete.twoK="";athlete.fiveK="";athlete.watts="";athlete.efficiency="";athlete.available=true;athlete.intensities=["UT2","AT","Race Pace"];athlete.injuryNotes="";}
   const index=state.athletes.findIndex(a=>a.id===id);
   if(index>=0)state.athletes[index]=athlete;else state.athletes.push(athlete);
   persist();closeForm();renderRoster();showToast("Athlete saved.");
@@ -264,9 +271,9 @@ $("rosterSearch").addEventListener("input",renderRoster);
 $("rosterFilter").addEventListener("change",renderRoster);
 
 function updateWeightOutputs(){
-  [["weightWatts","outWatts"],["weightTech","outTech"],["weight2k","out2k"],["weight5k","out5k"],["weightSeat","outSeat"]].forEach(([input,out])=>$(out).textContent=$(input).value+"%");
+  [["weightWatts","outWatts"],["weightEfficiency","outEfficiency"],["weightTech","outTech"],["weight2k","out2k"],["weight5k","out5k"],["weightSeat","outSeat"]].forEach(([input,out])=>$(out).textContent=$(input).value+"%");
 }
-["weightWatts","weightTech","weight2k","weight5k","weightSeat"].forEach(id=>$(id).addEventListener("input",updateWeightOutputs));
+["weightWatts","weightEfficiency","weightTech","weight2k","weight5k","weightSeat"].forEach(id=>$(id).addEventListener("input",updateWeightOutputs));
 document.querySelectorAll('input[name="strategy"]').forEach(input=>input.addEventListener("change",()=>{
   document.querySelectorAll(".strategy-card").forEach(card=>card.classList.toggle("selected",card.querySelector("input").checked));
 }));
